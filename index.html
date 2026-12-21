@@ -13,30 +13,34 @@
 <body>
   <header class="bar">
     <a class="wordmark" href="/">Roast Lifter</a>
-    <nav class="bar-actions" id="bar-actions" hidden>
-      <button class="link" id="back" type="button">Start over</button>
-    </nav>
+    <div class="bar-actions">
+      <button class="link" id="back" type="button" hidden>Start over</button>
+      <div class="langs" id="langs" role="group" aria-label="Language">
+        <button type="button" data-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+        <button type="button" data-lang="pl" lang="pl" aria-label="Polski" aria-pressed="false">PL</button>
+      </div>
+    </div>
   </header>
 
   <main>
     <section class="intro" id="intro">
       <div class="intro-copy">
-        <h1>Your workouts, <em>roasted.</em></h1>
-        <p class="lede">Connect your Hevy account. We read your last 12 months of training and print a butcher's label for every bad habit we find. Then you share it, and pretend it's fine.</p>
+        <h1><span data-t="h1a">Your workouts,</span> <em data-t="h1b">roasted.</em></h1>
+        <p class="lede" data-t="lede">Connect your Hevy account. We read your last 12 months of training and print a butcher's label for every bad habit we find. Then you share it, and pretend it's fine.</p>
 
         <fieldset class="doneness" id="doneness">
-          <legend>How do you like it?</legend>
-          <label><input type="radio" name="doneness" value="medium"><span><b>Medium</b><small>Playful</small></span></label>
-          <label><input type="radio" name="doneness" value="welldone" checked><span><b>Well Done</b><small>Savage</small></span></label>
-          <label><input type="radio" name="doneness" value="burnt"><span><b>Burnt</b><small>No mercy</small></span></label>
+          <legend data-t="legend">How do you like it?</legend>
+          <label><input type="radio" name="doneness" value="medium"><span><b data-doneness="medium">Medium</b><small data-t="medium">Playful</small></span></label>
+          <label><input type="radio" name="doneness" value="welldone" checked><span><b data-doneness="welldone">Well Done</b><small data-t="welldone">Savage</small></span></label>
+          <label><input type="radio" name="doneness" value="burnt"><span><b data-doneness="burnt">Burnt</b><small data-t="burnt">No mercy</small></span></label>
         </fieldset>
 
         <div class="actions">
-          <a class="btn btn-primary" id="connect" href="/api/login">Connect Hevy and roast me</a>
-          <button class="btn btn-ghost" id="demo" type="button">Try it with demo data</button>
+          <a class="btn btn-primary" id="connect" data-t="connect" href="/api/login">Connect Hevy and roast me</a>
+          <button class="btn btn-ghost" id="demo" data-t="demo" type="button">Try it with demo data</button>
         </div>
         <p class="fine" id="status" role="status"></p>
-        <p class="fine">Read-only access. Your workouts are processed in your browser and never stored. No AI reads your data.</p>
+        <p class="fine" data-t="privacy">Read-only access. Your workouts are processed in your browser and never stored. No AI reads your data.</p>
       </div>
       <figure class="intro-sample" aria-hidden="true">
         <canvas id="sample" width="1080" height="1920"></canvas>
@@ -45,16 +49,16 @@
 
     <section class="roast" id="roast" hidden aria-labelledby="roast-title">
       <div class="roast-head">
-        <h2 id="roast-title">Freshly roasted</h2>
+        <h2 id="roast-title" data-t="roastTitle">Freshly roasted</h2>
         <p class="roast-sub" id="roast-sub"></p>
         <div class="roast-tools">
           <fieldset class="doneness doneness-compact" id="doneness-again">
-            <legend class="sr-only">Doneness</legend>
-            <label><input type="radio" name="doneness2" value="medium"><span><b>Medium</b></span></label>
-            <label><input type="radio" name="doneness2" value="welldone"><span><b>Well Done</b></span></label>
-            <label><input type="radio" name="doneness2" value="burnt"><span><b>Burnt</b></span></label>
+            <legend class="sr-only" data-t="doneness">Doneness</legend>
+            <label><input type="radio" name="doneness2" value="medium"><span><b data-doneness="medium">Medium</b></span></label>
+            <label><input type="radio" name="doneness2" value="welldone"><span><b data-doneness="welldone">Well Done</b></span></label>
+            <label><input type="radio" name="doneness2" value="burnt"><span><b data-doneness="burnt">Burnt</b></span></label>
           </fieldset>
-          <button class="btn btn-ghost btn-small" id="shuffle" type="button">Roast me again</button>
+          <button class="btn btn-ghost btn-small" id="shuffle" data-t="shuffle" type="button">Roast me again</button>
         </div>
       </div>
       <ol class="cards" id="cards"></ol>
@@ -62,8 +66,8 @@
   </main>
 
   <footer class="foot">
-    <p>Roast Lifter reads your workouts through the official Hevy API with your permission. Nothing is saved on our side, and signing out deletes the session.</p>
-    <p>Not affiliated with or endorsed by Hevy. Demo mode uses made-up workouts.</p>
+    <p data-t="foot1">Roast Lifter reads your workouts through the official Hevy API with your permission. Nothing is saved on our side, and signing out deletes the session.</p>
+    <p data-t="foot2">Not affiliated with or endorsed by Hevy. Demo mode uses made-up workouts.</p>
   </footer>
 
   <script type="module" src="/src/main.js"></script>

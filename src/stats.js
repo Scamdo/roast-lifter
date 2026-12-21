@@ -8,6 +8,7 @@ const ARMS = new Set(['biceps', 'triceps', 'forearms']);
 const BACK = new Set(['lats', 'upper_back', 'lower_back', 'traps']);
 const MAIN_LIFTS = /bench press|squat|deadlift|overhead press|military press/i;
 const DEFAULT_TITLE = /^\s*(early morning|morning|midday|afternoon|evening|night|late night)?\s*workout\s*\W*$/i;
+const DEFAULT_TITLE_PL = /^\s*((poranny|południowy|popołudniowy|wieczorny|nocny)\s+)?trening(\s+(poranny|południowy|popołudniowy|wieczorny|nocny))?\s*$/i;
 // "Bench Press (Barbell)" reads better as "Bench Press" inside a joke.
 export const cleanName = (t) => (t || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
 
@@ -70,7 +71,7 @@ export function computeStats(workouts, templates = {}, now = Date.now()) {
     if (h >= 21) s.late++;
     const title = (w.title || '').trim();
     s.titles[title] = (s.titles[title] || 0) + 1;
-    if (!title || DEFAULT_TITLE.test(title)) s.defaultTitled++;
+    if (!title || DEFAULT_TITLE.test(title) || DEFAULT_TITLE_PL.test(title)) s.defaultTitled++;
     if (prev) s.longestGapDays = Math.max(s.longestGapDays, Math.floor((w.start - prev) / DAY));
     prev = w.start;
 

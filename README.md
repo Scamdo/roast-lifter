@@ -12,6 +12,8 @@ Built for Hevy Labs 2026, category: Funniest idea.
   across 24 "cuts", picked to fit your data. No AI, no guessing: every number on a label is real.
 - Nothing is stored. Your Hevy token sits in an encrypted cookie for up to an hour; "Sign out" deletes it.
 
+The app speaks English and Polish (switch in the top right corner).
+
 ## For judges
 1. Open the live link and press "Connect Hevy and roast me".
 2. Approve access in Hevy. You come back to your labels.

@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { computeStats } from '../src/stats.js';
-import { buildRoast, CUTS, compare, weight } from '../src/roasts.js';
+import { buildRoast, CUTS, compare, printCut, weight } from '../src/roasts.js';
+import { PL, PERSONAS_PL, comparePl } from '../src/roasts.pl.js';
+import { UI, CARD, plural } from '../src/i18n.js';
 import { demoWorkouts, demoTemplates } from '../src/demo.js';
 
 const NOW = Date.parse('2026-12-20T12:00:00Z');
@@ -85,7 +87,40 @@ describe('roasts', () => {
   });
 
   it('converts units and comparisons sensibly', () => {
-    expect(weight(100, 'lbs')).toEqual({ n: '220', u: 'lb' });
+    expect(weight(100, 'lbs')).toEqual({ n: '220.5', u: 'lb' });
+    expect(weight(102.5)).toEqual({ n: '102.5', u: 'kg' });
     expect(compare(5000)).toBe('3 hippos');
+  });
+});
+
+describe('Polish version', () => {
+  const s = computeStats(demoWorkouts(NOW), demoTemplates, NOW);
+
+  it('picks the right plural form', () => {
+    const f = (n) => plural(n, 'seria', 'serie', 'serii');
+    expect([0, 1, 2, 4, 5, 12, 14, 22, 25, 112, 1193].map(f)).toEqual(
+      ['serii', 'seria', 'serie', 'serie', 'serii', 'serii', 'serii', 'serie', 'serii', 'serii', 'serie']);
+    expect(comparePl(715984)).toMatch(/^1193 maluchy$/);
+  });
+
+  it('has the same interface texts in both languages', () => {
+    expect(Object.keys(UI.pl).sort()).toEqual(Object.keys(UI.en).sort());
+    expect(Object.keys(CARD.pl).sort()).toEqual(Object.keys(CARD.en).sort());
+  });
+
+  it('covers every cut and fills every line in both languages', () => {
+    expect(Object.keys(PL).sort()).toEqual(CUTS.map((c) => c.id).sort());
+    const base = { ...s, favDay: 'Wednesday', daysSinceLeg: 30, hours: 100, progress: { kind: 'stall', exercise: 'Squat', kg: 100, previousKg: 110 } };
+    for (const c of CUTS) {
+      expect(PERSONAS_PL[c.id], c.id).toBeTruthy();
+      for (const lang of ['en', 'pl']) for (const doneness of ['medium', 'welldone', 'burnt']) {
+        const lines = (lang === 'pl' ? PL[c.id] : c).lines[doneness];
+        expect(lines.length).toBeGreaterThanOrEqual(2);
+        for (let i = 0; i < lines.length; i++) {
+          const text = JSON.stringify(printCut(c, base, { doneness, lang, pick: i / lines.length + 0.001 }));
+          expect(text, `${c.id} ${lang}`).not.toMatch(/[{|]\w+[|}]|NaN|undefined|null/);
+        }
+      }
+    }
   });
 });

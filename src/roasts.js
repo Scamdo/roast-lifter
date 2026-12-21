@@ -4,11 +4,13 @@
 // Lines are templates: {placeholders} are filled from `vars`.
 // Doneness: medium (playful), welldone (savage), burnt (no mercy).
 
-export const DONENESS = {
-  medium: { name: 'Medium', stamp: 'MEDIUM' },
-  welldone: { name: 'Well Done', stamp: 'WELL DONE' },
-  burnt: { name: 'Burnt', stamp: 'BURNT' },
-};
+import { LOCALE, plural } from './i18n.js';
+import { PL, PERSONAS_PL, VERDICT_PL } from './roasts.pl.js';
+
+// Number format of the language being printed; buildRoast sets it.
+let locale = LOCALE.en;
+const num = (x) => x.toLocaleString(locale);
+const dec = (x) => x.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 const OBJECTS = [
   { kg: 0.35, one: 'iPhone', many: 'iPhones' },
@@ -31,8 +33,8 @@ export function compare(kg) {
 
 export function weight(kg, unit = 'kg') {
   const v = unit === 'lbs' ? kg * 2.20462 : kg;
-  const r = v >= 100 ? Math.round(v) : Math.round(v * 10) / 10;
-  return { n: r.toLocaleString('en-US'), u: unit === 'lbs' ? 'lb' : 'kg' };
+  const r = v >= 1000 ? Math.round(v) : Math.round(v * 10) / 10;
+  return { n: num(r), u: unit === 'lbs' ? 'lb' : 'kg' };
 }
 
 const w = (kg, unit) => { const x = weight(kg, unit); return `${x.n}\u00a0${x.u}`; };
@@ -46,7 +48,7 @@ export const CUTS = [
     value: (s, u) => weight(s.volumeKg, u).n,
     unit: (s, u) => weight(s.volumeKg, u).u,
     label: `moved this year`,
-    vars: (s, u) => ({ volume: w(s.volumeKg, u), comparison: compare(s.volumeKg), sets: s.sets.toLocaleString(`en-US`) }),
+    vars: (s, u) => ({ volume: w(s.volumeKg, u), comparison: compare(s.volumeKg), sets: s.sets }),
     bestBefore: `Your lower back`,
     lines: {
       medium: [
@@ -62,7 +64,7 @@ export const CUTS = [
       burnt: [
         `{comparison}, all returned to the exact spot you found them. Sisyphus called. He thinks you need a hobby.`,
         `{volume}. Impressive, until you remember a forklift does that before lunch and never posts about it.`,
-        `{sets} sets to move {comparison} nowhere. Your weights have seen more progress than your weights.`,
+        `{sets} sets to move {comparison} nowhere. Even your sat nav would say you've arrived.`,
       ],
     },
   },
@@ -146,7 +148,7 @@ export const CUTS = [
     id: `favourite`,
     product: `Favourite cut`,
     score: (s) => (s.topExercise && s.topExercisePct >= 9 ? Math.min(0.9, 0.4 + s.topExercisePct / 40) : 0),
-    value: (s) => s.topExerciseSets.toLocaleString(`en-US`),
+    value: (s) => num(s.topExerciseSets),
     unit: () => `sets`,
     label: (s) => `of ${s.topExercise}`,
     vars: (s) => ({ ex: s.topExercise, n: s.topExerciseSets, p: pct(s.topExercisePct), d: s.distinctExercises }),
@@ -341,10 +343,10 @@ export const CUTS = [
     id: `machine`,
     product: `Prime cut, suspiciously consistent`,
     score: (s) => (s.perWeek >= 3.5 ? 0.65 : 0),
-    value: (s) => s.perWeek.toFixed(1),
+    value: (s) => dec(s.perWeek),
     unit: () => `/ week`,
     label: `workouts on average`,
-    vars: (s) => ({ n: s.perWeek.toFixed(1), total: s.workouts }),
+    vars: (s) => ({ n: dec(s.perWeek), total: s.workouts }),
     bestBefore: `Never stops`,
     lines: {
       medium: [
@@ -365,10 +367,10 @@ export const CUTS = [
     id: `comet`,
     product: `Seasonal produce`,
     score: (s) => (s.perWeek < 1.5 && s.workouts >= 5 ? 0.7 : 0),
-    value: (s) => s.perWeek.toFixed(1),
+    value: (s) => dec(s.perWeek),
     unit: () => `/ week`,
     label: `workouts on average`,
-    vars: (s) => ({ n: s.perWeek.toFixed(1), total: s.workouts }),
+    vars: (s) => ({ n: dec(s.perWeek), total: s.workouts }),
     bestBefore: `Next January`,
     lines: {
       medium: [
@@ -381,7 +383,7 @@ export const CUTS = [
       ],
       burnt: [
         `{n} a week. You're not training, you're visiting.`,
-        `{total} workouts in a year. You pay for a gym the way people pay for a gym.`,
+        `{total} workouts in a year. The vending machine sees more regular visitors.`,
       ],
     },
   },
@@ -445,7 +447,7 @@ export const CUTS = [
     lines: {
       medium: [
         `New {ex} best: {kg}. Look at you. Don't let it go to your head. Too late.`,
-        `{kg} on {ex}. Genuinely good. We're as surprised as you're.`,
+        `{kg} on {ex}. Genuinely good. We're as surprised as you are.`,
       ],
       welldone: [
         `{kg} on {ex}. You'll mention this unprompted for six weeks.`,
@@ -461,7 +463,7 @@ export const CUTS = [
     id: `curlBro`,
     product: `Curl bro special`,
     score: (s) => (s.armSets > s.backSets && s.armSets >= 20 ? 0.8 : 0),
-    value: (s) => s.armSets.toLocaleString(`en-US`),
+    value: (s) => num(s.armSets),
     unit: () => `sets`,
     label: (s) => `of arms vs ${s.backSets} of back`,
     vars: (s) => ({ a: s.armSets, b: s.backSets }),
@@ -605,10 +607,10 @@ export const CUTS = [
     id: `hours`,
     product: `Time served`,
     score: (s) => (s.hours >= 20 ? 0.45 : 0),
-    value: (s) => Math.round(s.hours).toLocaleString(`en-US`),
+    value: (s) => num(Math.round(s.hours)),
     unit: () => `hours`,
     label: `in the gym this year`,
-    vars: (s) => ({ h: Math.round(s.hours), films: Math.round(s.hours / 11.4) }),
+    vars: (s) => ({ h: Math.round(s.hours), films: Math.round(s.hours / 11.4), wd: Math.round(s.hours / 8) }),
     bestBefore: `Time well spent. Probably.`,
     lines: {
       medium: [
@@ -620,7 +622,7 @@ export const CUTS = [
         `{h} hours of lifting, and roughly 40% of it was choosing a song.`,
       ],
       burnt: [
-        `{h} hours. A whole working month, spent picking things up and putting them down.`,
+        `{h} hours. That's {wd} working days, spent picking things up and putting them down.`,
         `{h} hours in the gym. Somewhere, a career you could have had is crying.`,
       ],
     },
@@ -683,10 +685,33 @@ function rng(seed) {
   };
 }
 
-const fill = (tpl, vars) => tpl.replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? `{${k}}`));
+// {name} prints a value; {name|one|few|many} prints a number with its Polish plural form.
+const fill = (tpl, vars) => tpl.replace(/\{(\w+)(?:\|([^|}]*)\|([^|}]*)\|([^|}]*))?\}/g, (all, k, one, few, many) => {
+  const v = vars[k];
+  if (v === undefined || v === null) return all;
+  const text = typeof v === 'number' ? num(v) : v;
+  return one === undefined ? text : `${text} ${plural(v, one, few, many)}`;
+});
 const val = (x, s, u) => (typeof x === 'function' ? x(s, u) : x);
 
-export function buildRoast(stats, { doneness = 'welldone', unit = 'kg', seed = 1, max = 8 } = {}) {
+// Everything printed for one cut, in one language.
+export function printCut(c, stats, { doneness = 'welldone', unit = 'kg', lang = 'en', pick = 0 } = {}) {
+  locale = LOCALE[lang];
+  const t = lang === 'pl' ? PL[c.id] : c;
+  const vars = { ...c.vars(stats, unit), ...c.extra?.(stats, unit), ...(lang === 'pl' ? t.vars?.(stats, unit) : {}) };
+  const options = t.lines[doneness];
+  return {
+    id: c.id,
+    product: t.product,
+    value: c.value(stats, unit),
+    unit: (t.unit || c.unit)(stats, unit),
+    label: fill(val(t.label, stats, unit), vars),
+    line: fill(options[Math.floor(pick * options.length)], vars),
+    bestBefore: fill(t.bestBefore, vars),
+  };
+}
+
+export function buildRoast(stats, { doneness = 'welldone', unit = 'kg', seed = 1, max = 8, lang = 'en' } = {}) {
   if (stats.workouts < 3) return { cards: [], enough: false };
   const rand = rng(seed);
   // Tonnage always opens the roast; the juiciest cuts follow.
@@ -695,31 +720,19 @@ export function buildRoast(stats, { doneness = 'welldone', unit = 'kg', seed = 1
   const opener = scored.filter((x) => x.c.id === 'volume');
   const rest = scored.filter((x) => x.c.id !== 'volume').sort((a, b) => b.score - a.score);
   const ranked = [...opener, ...rest].slice(0, max - 1);
-
-  const cards = ranked.map(({ c }) => {
-    const vars = { ...c.vars(stats, unit), ...(c.extra ? c.extra(stats, unit) : {}) };
-    const options = c.lines[doneness];
-    return {
-      id: c.id,
-      product: c.product,
-      value: c.value(stats, unit),
-      unit: c.unit(stats, unit),
-      label: val(c.label, stats, unit),
-      line: fill(options[Math.floor(rand() * options.length)], vars),
-      bestBefore: fill(c.bestBefore, vars),
-    };
-  });
+  const cards = ranked.map(({ c }) => printCut(c, stats, { doneness, unit, lang, pick: rand() }));
 
   const top = ranked.find((x) => x.c.id !== 'volume')?.c.id || 'volume';
-  const verdicts = VERDICT[doneness];
+  const pl = lang === 'pl';
+  const verdicts = (pl ? VERDICT_PL : VERDICT)[doneness];
   cards.push({
     id: 'verdict',
-    product: 'Chef\'s verdict',
-    value: PERSONAS[top],
+    product: pl ? VERDICT_PL.product : `Chef's verdict`,
+    value: (pl ? PERSONAS_PL : PERSONAS)[top],
     unit: '',
-    label: `${stats.workouts} workouts reviewed`,
+    label: pl ? fill(VERDICT_PL.label, { n: stats.workouts }) : `${stats.workouts} workouts reviewed`,
     line: verdicts[Math.floor(rand() * verdicts.length)],
-    bestBefore: 'Serve immediately',
+    bestBefore: pl ? VERDICT_PL.bestBefore : 'Serve immediately',
     verdict: true,
   });
   return { cards, enough: true };

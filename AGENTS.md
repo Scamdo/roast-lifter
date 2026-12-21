@@ -11,6 +11,7 @@ Well Done (savage), Burnt (no mercy). No AI: jokes are templates in `src/roasts.
 ## Map
 - `src/stats.js` - turns workouts into numbers. Every number on a card comes from here.
 - `src/roasts.js` - the joke database ("cuts"), the picker and the closing verdict.
+- `src/roasts.pl.js` - the Polish jokes, same cuts. `src/i18n.js` - every other text in English and Polish.
 - `src/card.js` - draws a card on a 1080x1920 canvas (same image on screen and in the saved PNG).
 - `src/main.js`, `index.html`, `src/style.css` - the page.
 - `src/hevy.js` - loads data through our proxy. `src/demo.js` - made-up demo lifter.
@@ -22,6 +23,7 @@ Well Done (savage), Burnt (no mercy). No AI: jokes are templates in `src/roasts.
 - Never store user data on a server. The token lives only in an encrypted httpOnly cookie.
 - Never send Hevy data to an AI service or anywhere else. Never commit secrets.
 - Jokes: no jokes about body weight, looks, health conditions or identity. Habits, effort and ego are fair game.
+- Every new joke cut or text needs both languages. Polish lines are written fresh, not translated, and gender-neutral.
 - Every number in a joke must come from `stats`, never be written into the joke text.
 - Design: butcher's counter world (paper pink, label white, meat-label red, sticker yellow;
   Big Shoulders Display + Archivo). Check every visual change on a phone-size screenshot before shipping.

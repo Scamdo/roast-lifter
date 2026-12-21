@@ -65,6 +65,18 @@ body {
 }
 .link:hover { color: var(--red); }
 
+.bar-actions { display: flex; align-items: center; gap: clamp(0.5rem, 3vw, 1.25rem); }
+.wordmark, .bar .link { white-space: nowrap; }
+.langs { display: flex; }
+.langs button {
+  min-width: 2.75rem; min-height: 2.75rem;
+  font: 800 0.95rem/1 var(--text);
+  color: var(--ink); background: none; border: 0; border-radius: 6px;
+  cursor: pointer;
+}
+.langs button:hover { color: var(--red); }
+.langs button[aria-pressed='true'] { background: var(--ink); color: var(--label); }
+
 main { flex: 1; }
 
 /* Intro */

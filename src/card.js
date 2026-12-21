@@ -3,7 +3,10 @@
 import bigShoulders from '@fontsource/big-shoulders-display/files/big-shoulders-display-latin-900-normal.woff2?url';
 import archivo600 from '@fontsource/archivo/files/archivo-latin-600-normal.woff2?url';
 import archivo800 from '@fontsource/archivo/files/archivo-latin-800-normal.woff2?url';
-import { DONENESS } from './roasts.js';
+import bigShouldersExt from '@fontsource/big-shoulders-display/files/big-shoulders-display-latin-ext-900-normal.woff2?url';
+import archivo600Ext from '@fontsource/archivo/files/archivo-latin-ext-600-normal.woff2?url';
+import archivo800Ext from '@fontsource/archivo/files/archivo-latin-ext-800-normal.woff2?url';
+import { CARD, DONENESS } from './i18n.js';
 
 export const W = 1080;
 export const H = 1920;
@@ -21,12 +24,19 @@ export const C = {
 const DISPLAY = '"Big Shoulders Display"';
 const TEXT = 'Archivo';
 
+// Basic letters and Polish letters come in separate font files.
+const LATIN = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD';
+const LATIN_EXT = 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF';
+
 let fontsReady;
 export function loadFonts() {
   fontsReady ||= Promise.all([
-    new FontFace('Big Shoulders Display', `url(${bigShoulders})`, { weight: '900' }),
-    new FontFace('Archivo', `url(${archivo600})`, { weight: '600' }),
-    new FontFace('Archivo', `url(${archivo800})`, { weight: '800' }),
+    new FontFace('Big Shoulders Display', `url(${bigShoulders})`, { weight: '900', unicodeRange: LATIN }),
+    new FontFace('Big Shoulders Display', `url(${bigShouldersExt})`, { weight: '900', unicodeRange: LATIN_EXT }),
+    new FontFace('Archivo', `url(${archivo600})`, { weight: '600', unicodeRange: LATIN }),
+    new FontFace('Archivo', `url(${archivo600Ext})`, { weight: '600', unicodeRange: LATIN_EXT }),
+    new FontFace('Archivo', `url(${archivo800})`, { weight: '800', unicodeRange: LATIN }),
+    new FontFace('Archivo', `url(${archivo800Ext})`, { weight: '800', unicodeRange: LATIN_EXT }),
   ].map(async (f) => document.fonts.add(await f.load())));
   return fontsReady;
 }
@@ -107,8 +117,7 @@ function barcode(ctx, x, y, w, h, seed) {
   ctx.textAlign = 'left';
 }
 
-function sticker(ctx, cx, cy, doneness) {
-  const d = DONENESS[doneness];
+function sticker(ctx, cx, cy, doneness, lang) {
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate(-0.21);
@@ -128,11 +137,11 @@ function sticker(ctx, cx, cy, doneness) {
   ctx.shadowColor = 'transparent';
   ctx.fillStyle = C.red;
   ctx.textAlign = 'center';
-  const words = d.stamp.split(' ');
+  const words = DONENESS[lang][doneness].toUpperCase().split(' ');
   const two = words.length > 1;
   ctx.font = `800 22px ${TEXT}`;
   ctx.letterSpacing = '4px';
-  ctx.fillText('ROASTED', 2, two ? -72 : -46);
+  ctx.fillText(CARD[lang].roasted.toUpperCase(), 2, two ? -72 : -46);
   ctx.letterSpacing = '0px';
   let size = two ? 66 : 86;
   ctx.font = `900 ${size}px ${DISPLAY}`;
@@ -157,7 +166,8 @@ function field(ctx, x, y, w, caption, value) {
   ctx.fillText(f.lines[0], x, y + 44);
 }
 
-export function drawCard(canvas, card, { doneness, index, total, site = 'roast-lifter', demo = false }) {
+export function drawCard(canvas, card, { doneness, index, total, site = 'roast-lifter', demo = false, lang = 'en' }) {
+  const t = CARD[lang];
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d');
@@ -173,7 +183,7 @@ export function drawCard(canvas, card, { doneness, index, total, site = 'roast-l
   ctx.font = `800 22px ${TEXT}`;
   ctx.fillStyle = C.inkSoft;
   ctx.letterSpacing = '3px';
-  ctx.fillText('FRESH CUTS FROM YOUR TRAINING LOG', 92, 192);
+  ctx.fillText(t.tagline.toUpperCase(), 92, 192);
   ctx.letterSpacing = '0px';
 
   // The label.
@@ -195,18 +205,19 @@ export function drawCard(canvas, card, { doneness, index, total, site = 'roast-l
   ctx.fillRect(lx, ly, lw, 230);
   ctx.restore();
   ctx.fillStyle = C.label;
-  const title = fit(ctx, card.product.toUpperCase(), (s) => `900 ${s}px ${DISPLAY}`, lw - pad * 2 - 230, 170, 96, 52, 0.95);
+  const lead = lang === 'pl' ? 1.12 : 0.95; // room for Polish accents between lines
+  const title = fit(ctx, card.product.toUpperCase(), (s) => `900 ${s}px ${DISPLAY}`, lw - pad * 2 - 230, 170, 96, 52, lead);
   ctx.font = `900 ${title.size}px ${DISPLAY}`;
-  const tTop = ly + 115 - (title.lines.length * title.size * 0.95) / 2 + title.size * 0.78;
-  title.lines.forEach((l, i) => ctx.fillText(l, lx + pad, tTop + i * title.size * 0.95));
+  const tTop = ly + 115 - (title.lines.length * title.size * lead) / 2 + title.size * 0.78;
+  title.lines.forEach((l, i) => ctx.fillText(l, lx + pad, tTop + i * title.size * lead));
 
   // Scale fields.
   const fy = ly + 300;
-  const packed = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
+  const packed = new Date().toLocaleDateString(t.dateLocale, { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
   const colW = (lw - pad * 2) / 3;
-  field(ctx, lx + pad, fy, colW - 20, 'Packed on', packed);
-  field(ctx, lx + pad + colW, fy, colW - 20, 'Doneness', DONENESS[doneness].name);
-  field(ctx, lx + pad + colW * 2, fy, colW - 20, 'Cut', `${String(index + 1).padStart(2, '0')} of ${String(total).padStart(2, '0')}`);
+  field(ctx, lx + pad, fy, colW - 20, t.packed, packed);
+  field(ctx, lx + pad + colW, fy, colW - 20, t.doneness, DONENESS[lang][doneness]);
+  field(ctx, lx + pad + colW * 2, fy, colW - 20, t.cut, `${String(index + 1).padStart(2, '0')} ${t.of} ${String(total).padStart(2, '0')}`);
 
   const rule = (y, dash = []) => {
     ctx.strokeStyle = C.ink;
@@ -225,7 +236,7 @@ export function drawCard(canvas, card, { doneness, index, total, site = 'roast-l
   ctx.fillStyle = C.inkSoft;
   ctx.font = `800 20px ${TEXT}`;
   ctx.letterSpacing = '3px';
-  ctx.fillText(card.verdict ? 'CERTIFIED AS' : 'NET', lx + pad, ny);
+  ctx.fillText((card.verdict ? t.certified : t.net).toUpperCase(), lx + pad, ny);
   ctx.letterSpacing = '0px';
   ctx.fillStyle = C.ink;
   let afterNumber;
@@ -266,23 +277,24 @@ export function drawCard(canvas, card, { doneness, index, total, site = 'roast-l
 
   // Best before + barcode.
   rule(bottomBand);
-  field(ctx, lx + pad, bottomBand + 56, lw - pad * 2 - 340, 'Best before', card.bestBefore);
+  field(ctx, lx + pad, bottomBand + 56, lw - pad * 2 - 340, t.bestBefore, card.bestBefore);
   barcode(ctx, lx + lw - pad - 300, bottomBand + 36, 300, 110, seed % 9999999999);
 
-  sticker(ctx, lx + lw - 110, ly + 40, doneness);
+  sticker(ctx, lx + lw - 110, ly + 40, doneness, lang);
 
   // Footer on the paper.
   ctx.fillStyle = C.ink;
   ctx.font = `800 30px ${TEXT}`;
   ctx.textAlign = 'center';
-  ctx.fillText(`Get roasted at ${site}`, W / 2, 1790);
+  ctx.fillText(`${t.footer} ${site}`, W / 2, 1790);
   ctx.fillStyle = C.inkSoft;
   ctx.font = `600 22px ${TEXT}`;
-  ctx.fillText(demo ? 'Demo lifter, made-up workouts. Not affiliated with Hevy.' : 'Made from real Hevy workout data. Not affiliated with Hevy.', W / 2, 1836);
+  ctx.fillText(demo ? t.demo : t.real, W / 2, 1836);
   ctx.textAlign = 'left';
 }
 
-export function describe(card, doneness) {
+export function describe(card, doneness, lang = 'en') {
+  const t = CARD[lang];
   const num = card.verdict ? card.value : `${card.value} ${card.unit}`;
-  return `${card.product}. ${num}, ${card.label}. ${card.line} Doneness: ${DONENESS[doneness].name}. Best before: ${card.bestBefore}.`;
+  return `${card.product}. ${num}, ${card.label}. ${card.line} ${t.doneness}: ${DONENESS[lang][doneness]}. ${t.bestBefore}: ${card.bestBefore}.`;
 }
