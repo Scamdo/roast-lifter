@@ -220,3 +220,4 @@ h1 em { font-style: normal; color: var(--red); }
   font-size: 0.85rem; color: var(--ink-soft);
 }
 .foot p { margin: 0 0 0.4rem; max-width: 70ch; }
+.foot a { color: var(--red-deep); font-weight: 800; }
